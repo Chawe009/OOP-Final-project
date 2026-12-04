@@ -4,6 +4,7 @@ public class Calc{
     static double[] quizscores;
     static double[] assignmentscores;
     static double[] projectscores;
+    static double[] gradesForGPA;
     static double midsemscore;
     static double finalscore;
     static double attendance;
@@ -73,12 +74,60 @@ public class Calc{
         System.out.println("Enter your attendance score:");
         attendance = input.nextDouble();
 
+        System.out.println("How many courses did you take?");
+        int forGpa = input.nextDouble();
+        if (forGpa < 0){
+            System.out.println("Invalid Input");
+        }
+        else{
+            gradesForGpa = new double[forGpa];
+            for (int i = 0; i < forGpa; i++){
+                System.out.println("Enter your score for course" + (i + 1) + ":");
+                int score = input.nextDouble();
+                if(score > 0 && score <= 100){
+                switch(score/10){
+                    case 10:
+                    case 9:
+                        gradesForGpa[i] = 4.0;
+                        break;
+                    case 8:
+                        gradesForGpa[i] = 3.0;
+                        break;
+                    case 7:
+                        gradesForGpa[i] = 2.0;
+                        break;
+                    case 6:
+                        gradesForGpa[i] = 1.0;
+                        break;
+                    default:
+                        gradesforGpa[i] = 0.0;
+                }
+                else{
+                    System.out.println("Invalid Input");
+                    break;
+                }
+            }
+        }
+
         double quizGrade = average(quizscores) * 0.2;
         double assignmentGrade = average(assignmentscores) * 0.15;
         double projectGrade = average(projectscores) * 0.1;
         double midsemGrade = midsemscore * 0.2;
         double finalGrade = finalscore * 0.3;
         double attendanceGrade = attendance * 0.05;
+        double totalPoints = 0;
+        double totalCredits = 0;
+
+        for ( int i = 0; i < forGpa; i++){
+            System.out.println("Enter course " + (i + 1) + " credit hours:")
+            int credits = input.nextInt();
+
+            totalPoints += gradesForGpa[i] * credits;
+            totalCredits += credits;
+        }
+        doubele finalGpa = totalPoints/ totalCredits;
+
+        
 
         double totalGrade = quizGrade + assignmentGrade + projectGrade + midsemGrade + finalGrade + attendanceGrade;
         totalGrade = Math.round(totalGrade * 100.0) / 100.0;
