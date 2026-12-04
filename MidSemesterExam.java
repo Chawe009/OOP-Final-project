@@ -1,11 +1,13 @@
 public class MidSemesterExam extends Assessment {
 
-    public MidSemesterExam(double score, double maxScore, double weight) {
-        super(score, maxScore, weight);
+    public static final double WEIGHT = 0.20;
+
+    public MidSemesterExam(String name, double score, double maxScore) {
+        super(name, score, maxScore, WEIGHT);
     }
 
     @Override
     public String getAssessmentType() {
-        return "Mid-Semester Exam";
+        return "MidSemesterExam";
     }
 }

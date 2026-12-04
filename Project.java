@@ -1,7 +1,9 @@
 public class Project extends Assessment {
 
-    public Project(double score, double maxScore, double weight) {
-        super(score, maxScore, weight);
+    public static final double WEIGHT = 0.10;
+
+    public Project(String name, double score, double maxScore) {
+        super(name, score, maxScore, WEIGHT);
     }
 
     @Override

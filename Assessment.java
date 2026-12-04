@@ -1,42 +1,37 @@
+
 public abstract class Assessment {
 
-    private String name;
-    private double score;
-    private double maxScore;
-    private double weight;
+    private final String name;
+    private final double score;
+    private final double maxScore;
+    private final double weight;
 
-    public Assessment(double score, double maxScore, double weight) {
+    public Assessment(String name, double score, double maxScore, double weight) {
 
-        validateScore(score, maxScore);
-        validateWeight(weight);
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Assessment name cannot be empty.");
+        }
 
+        if (maxScore <= 0) {
+            throw new IllegalArgumentException("Maximum score must be greater than zero.");
+        }
+
+        if (score < 0 || score > maxScore) {
+            throw new IllegalArgumentException("Score must be between 0 and the maximum score.");
+        }
+
+        if (weight <= 0 || weight > 1) {
+            throw new IllegalArgumentException("Weight must be greater than 0 and cannot exceed 1.");
+        }
+
+        this.name = name;
         this.score = score;
         this.maxScore = maxScore;
         this.weight = weight;
     }
 
-    private void validateScore(double score, double maxScore) {
-
-        if (maxScore <= 0) {
-            throw new InvalidScoreException(
-                "Maximum score must be greater than zero."
-            );
-        }
-
-        if (score < 0 || score > maxScore) {
-            throw new InvalidScoreException(
-                "Score must be between 0 and " + maxScore
-            );
-        }
-    }
-
-    private void validateWeight(double weight) {
-
-        if (weight <= 0 || weight > 100) {
-            throw new InvalidWeightException(
-                "Assessment weight must be greater than 0 and no more than 100."
-            );
-        }
+    public String getName() {
+        return name;
     }
 
     public double getScore() {
@@ -49,16 +44,6 @@ public abstract class Assessment {
 
     public double getWeight() {
         return weight;
-    }
-
-    public void setScore(double score) {
-        validateScore(score, this.maxScore);
-        this.score = score;
-    }
-
-    public void setWeight(double weight) {
-        validateWeight(weight);
-        this.weight = weight;
     }
 
     public double getPercentageScore() {

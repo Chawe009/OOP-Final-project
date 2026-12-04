@@ -1,11 +1,13 @@
 public class FinalExam extends Assessment {
 
-    public FinalExam(double score, double maxScore, double weight) {
-        super(score, maxScore, weight);
+    public static final double WEIGHT = 0.30;
+
+    public FinalExam(String name, double score, double maxScore) {
+        super(name, score, maxScore, WEIGHT);
     }
 
     @Override
     public String getAssessmentType() {
-        return "Final Exam";
+        return "FinalExam";
     }
 }

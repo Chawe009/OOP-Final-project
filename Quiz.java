@@ -1,7 +1,9 @@
 public class Quiz extends Assessment {
 
-    public Quiz(double score, double maxScore, double weight) {
-        super(score, maxScore, weight);
+    public static final double WEIGHT = 0.20;
+
+    public Quiz(String name, double score, double maxScore) {
+        super(name, score, maxScore, WEIGHT);
     }
 
     @Override

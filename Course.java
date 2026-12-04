@@ -4,30 +4,35 @@ import java.util.List;
 
 public class Course {
 
-    private String courseCode;
-    private String courseName;
-    private int credits;
+    private final String code;
+    private final String name;
+    private final int creditHours;
 
-    private ArrayList<Assessment> assessments;
+    private final ArrayList<Assessment> assessments;
 
-    public Course(String courseCode, String courseName, int credits) {
+    private Double attendanceScore;
 
-        if (courseCode == null || courseCode.trim().isEmpty()) {
+    public static final double ATTENDANCE_WEIGHT = 0.05;
+
+    public Course(String code, String name, int creditHours) {
+
+        if (code == null || code.trim().isEmpty()) {
             throw new IllegalArgumentException("Course code cannot be empty.");
         }
 
-        if (courseName == null || courseName.trim().isEmpty()) {
+        if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Course name cannot be empty.");
         }
 
-        if (credits <= 0) {
-            throw new IllegalArgumentException("Credits must be greater than zero.");
+        if (creditHours <= 0) {
+            throw new IllegalArgumentException("Credit hours must be greater than zero.");
         }
 
-        this.courseCode = courseCode;
-        this.courseName = courseName;
-        this.credits = credits;
+        this.code = code;
+        this.name = name;
+        this.creditHours = creditHours;
         this.assessments = new ArrayList<>();
+        this.attendanceScore = null;
     }
 
     public void addAssessment(Assessment assessment) {
@@ -36,50 +41,95 @@ public class Course {
             throw new IllegalArgumentException("Assessment cannot be null.");
         }
 
-        double totalWeight = assessment.getWeight();
-
-        for (Assessment existing : assessments) {
-            totalWeight += existing.getWeight();
+        if (assessment instanceof MidSemesterExam) {
+            for (Assessment existing : assessments) {
+                if (existing instanceof MidSemesterExam) {
+                    throw new IllegalArgumentException(
+                        "A course can only have one mid-semester exam."
+                    );
+                }
+            }
         }
 
-        if (totalWeight > 100.000001) {
-            throw new InvalidWeightException(
-                "Total assessment weights cannot exceed 100%."
-            );
+        if (assessment instanceof FinalExam) {
+            for (Assessment existing : assessments) {
+                if (existing instanceof FinalExam) {
+                    throw new IllegalArgumentException(
+                        "A course can only have one final exam."
+                    );
+                }
+            }
         }
 
         assessments.add(assessment);
     }
 
-    public void validateAssessmentWeights() {
+    public void setAttendanceScore(double score) {
 
-        double totalWeight = 0;
-
-        for (Assessment assessment : assessments) {
-            totalWeight += assessment.getWeight();
-        }
-
-        if (Math.abs(totalWeight - 100.0) > 0.000001) {
-            throw new InvalidWeightException(
-                "Assessment weights must add up to 100%. Current total: "
-                + totalWeight + "%"
+        if (score < 0 || score > 100) {
+            throw new IllegalArgumentException(
+                "Attendance score must be between 0 and 100."
             );
         }
+
+        this.attendanceScore = score;
     }
 
-    public String getCourseCode() {
-        return courseCode;
+    public boolean hasAttendanceScore() {
+        return attendanceScore != null;
     }
 
-    public String getCourseName() {
-        return courseName;
+    public Double getAttendanceScore() {
+        return attendanceScore;
     }
 
-    public int getCredits() {
-        return credits;
+    public String getCode() {
+        return code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getCreditHours() {
+        return creditHours;
     }
 
     public List<Assessment> getAssessments() {
         return Collections.unmodifiableList(assessments);
+    }
+
+    public List<Double> getAssessmentPercentages(String assessmentType) {
+
+        if (assessmentType == null) {
+            throw new IllegalArgumentException("Assessment type cannot be null.");
+        }
+
+        ArrayList<Double> percentages = new ArrayList<>();
+
+        for (Assessment assessment : assessments) {
+            if (assessment.getAssessmentType().equalsIgnoreCase(assessmentType)) {
+                percentages.add(assessment.getPercentageScore());
+            }
+        }
+
+        return Collections.unmodifiableList(percentages);
+    }
+
+    public void validateWeights() {
+
+        double totalWeight =
+                Quiz.WEIGHT
+                + Assignment.WEIGHT
+                + Project.WEIGHT
+                + MidSemesterExam.WEIGHT
+                + FinalExam.WEIGHT
+                + ATTENDANCE_WEIGHT;
+
+        if (Math.abs(totalWeight - 1.0) > 0.000001) {
+            throw new IllegalStateException(
+                "Assessment category weights must add up to 100%."
+            );
+        }
     }
 }
