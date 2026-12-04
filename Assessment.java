@@ -1,5 +1,6 @@
 public abstract class Assessment {
 
+    private String name;
     private double score;
     private double maxScore;
     private double weight;
